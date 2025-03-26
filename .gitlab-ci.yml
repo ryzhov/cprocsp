@@ -1,0 +1,32 @@
+stages:
+  - build
+
+variables:
+  ENV: debian
+  CPROTAR: linux-amd64_deb
+
+.script:docker-login: &script-docker-login |-
+  echo "CI_REGISTRY: \"$CI_REGISTRY\""
+  echo "CI_REGISTRY_USER: \"$CI_REGISTRY_USER\""
+  echo "DOCKER_AUTH_CONFIG: \"$DOCKER_AUTH_CONFIG\""
+  docker login $CI_REGISTRY --username $CI_REGISTRY_USER --password $CI_JOB_TOKEN
+  docker info
+
+.script:docker-build: &script-docker-build |-
+  echo "IMAGE => \"$IMAGE\"; CPROTAR => \"$CPROTAR\"; CPROCSP_LICENSE => \"$CPROCSP_LICENSE\""
+  docker build --no-cache -t "$IMAGE" -f "$DOCKERFILE" --secret id=CPROCSP_LICENSE --build-arg VERSION="$VERSION" --build-arg CPROTAR="$CPROTAR" .
+  docker push "$IMAGE"
+
+
+build:
+  image: $CI_REGISTRY/docker-image/docker:latest
+  stage: build
+  before_script:
+    - *script-docker-login
+  script:
+    - tar xvzf "${CPROTAR}.tgz"
+    - VERSION=$(dpkg-deb -f "${CPROTAR}"/lsb-cprocsp-base_*_all.deb Version)
+    - DOCKERFILE="${ENV}"/Dockerfile
+    - IMAGE=${CI_REGISTRY_IMAGE}:${VERSION}
+    - export CPROCSP_LICENSE="${CPROCSP_LICENSE:-}"
+    - *script-docker-build
