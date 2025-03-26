@@ -24,6 +24,7 @@ build:
   before_script:
     - *script-docker-login
   script:
+    - dnf install -y dpkg
     - tar xvzf "${CPROTAR}.tgz"
     - VERSION=$(dpkg-deb -f "${CPROTAR}"/lsb-cprocsp-base_*_all.deb Version)
     - DOCKERFILE="${ENV}"/Dockerfile
