@@ -34,3 +34,5 @@ docker run --rm --volume /var/opt/cprocsp:/var/opt/cprocsp docker.gtc.su/docker-
 ```shell
 docker run --rm --volume /var/opt/cprocsp:/var/opt/cprocsp docker.gtc.su/docker-image/cprocsp:5.0.13000-7 certmgr -list -store mmy
 ```
+
+## TODO: Как получить хранилище с ключами и сертификат ? 
