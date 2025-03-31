@@ -36,3 +36,21 @@ docker run --rm --volume /var/opt/cprocsp:/var/opt/cprocsp docker.gtc.su/docker-
 ```
 
 ## TODO: Как получить хранилище с ключами и сертификат ? 
+
+### Copy store template from image
+docker run --rm  -v /var/www/cprocsp:/mnt --entrypoint cp docker.gtc.su/docker-image/cprocsp:5.0.13000-7 -r /var/opt/cprocsp /mnt/container-alice
+
+### Generate keys
+docker run -it --rm  -v /var/www/cprocsp/container-alice:/var/opt/cprocsp docker.gtc.su/docker-image/cprocsp:5.0.13000-7 csptest -keyset -newkeyset -machinekeyset -cont alice
+
+### Generate cert request file
+docker run --rm  -v /var/www/cprocsp/container-alice:/var/opt/cprocsp docker.gtc.su/docker-image/cprocsp:5.0.13000-7 cryptcp -creatrqst -dn "CN=alice" -hashalg 1.2.643.7.1.1.2.2 -nokeygen -exprt -both -km -cont alice  /var/opt/cprocsp/alice-cert.req
+
+### Install cert in machine store (-store mmy)
+docker run --rm -v /var/www/cprocsp/container-alice:/var/opt/cprocsp docker.gtc.su/docker-image/cprocsp:5.0.13000-7 certmgr -inst -store mmy -file /var/opt/cprocsp/alice.crt -cont alice
+
+### List certs in machine store (-store mmy)
+docker run --rm -v /var/www/cprocsp/container-alice:/var/opt/cprocsp docker.gtc.su/docker-image/cprocsp:5.0.13000-7 certmgr -list -store mmy
+
+### Export certificate in base64 format from machine store (-store mmy)
+docker run --rm -v /var/www/cprocsp/container-alice:/var/opt/cprocsp docker.gtc.su/docker-image/cprocsp:5.0.13000-7 certmgr -export -store mmy -keyid=46bbf0c289c170b5332e4316acb6c6f91d13858e -base64 -dest /var/opt/cprocsp/alice.cer
