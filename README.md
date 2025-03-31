@@ -1,6 +1,6 @@
-## Использование образа КриптоПРО
+## Использование докер образа с установленным ПО КриптоПРО CSP (далее библиотека)
 
-### Тег образа это версия библиотеки КриптоПРО 
+### Тег образа это версия библиотеки
 ```
 docker.gtc.su/docker-image/cprocsp:5.0.13000-7
 ```
@@ -20,6 +20,11 @@ docker.gtc.su/docker-image/cprocsp:5.0.13000-7
 docker run --rm docker.gtc.su/docker-image/cprocsp:5.0.13000-7
 ```
 
+### Получить версию библиотеки
+```shell
+docker run --rm  docker.gtc.su/docker-image/cprocsp:5.0.13000-7 csptest -keyset -verifycontext
+```
+
 ### Просмотреть список контейнеров с ключами хоста (параметр -machinekeyset)
 ```shell
 docker run --rm --volume /var/opt/cprocsp:/var/opt/cprocsp docker.gtc.su/docker-image/cprocsp:5.0.13000-7 csptest -keyset -machinekeyset -enum -fqcn -unique -silent
@@ -29,6 +34,3 @@ docker run --rm --volume /var/opt/cprocsp:/var/opt/cprocsp docker.gtc.su/docker-
 ```shell
 docker run --rm --volume /var/opt/cprocsp:/var/opt/cprocsp docker.gtc.su/docker-image/cprocsp:5.0.13000-7 certmgr -list -store mmy
 ```
-
-
-
