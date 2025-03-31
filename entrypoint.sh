@@ -9,7 +9,7 @@ entrypoint_log() {
 }
 
 if [ -n "${CPROCSP_LICENSE:-}" ]; then
-  entrypoint_log "$0: Install license from environment var => CPROCSP_LICENSE"
+  entrypoint_log "$0: Use license from env var: CPROCSP_LICENSE"
   cpconfig -license -set "${CPROCSP_LICENSE}"
 else
   entrypoint_log "$0: Use demo license mode"
