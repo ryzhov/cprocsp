@@ -30,7 +30,7 @@ docker run --rm  docker.gtc.su/docker-image/cprocsp:5.0.13000-7 csptest -keyset 
 docker run --rm --volume /var/opt/cprocsp:/var/opt/cprocsp docker.gtc.su/docker-image/cprocsp:5.0.13000-7 csptest -keyset -machinekeyset -enum -fqcn -unique -silent
 ```
 
-### Просмотреть список сертификатов в хранилище хоста (параметр -mmy)
+### Просмотреть список сертификатов в хранилище хоста (параметр -store mmy)
 ```shell
 docker run --rm --volume /var/opt/cprocsp:/var/opt/cprocsp docker.gtc.su/docker-image/cprocsp:5.0.13000-7 certmgr -list -store mmy
 ```
