@@ -35,22 +35,45 @@ docker run --rm --volume /var/opt/cprocsp:/var/opt/cprocsp docker.gtc.su/docker-
 docker run --rm --volume /var/opt/cprocsp:/var/opt/cprocsp docker.gtc.su/docker-image/cprocsp:5.0.13000-7 certmgr -list -store mmy
 ```
 
-## TODO: Как получить хранилище с ключами и сертификат ? 
+## Как получить хранилище с ключами и сертификат (пример для сервиса mgtprint) ? 
 
-### Copy store template from image
-docker run --rm  -v /var/www/cprocsp:/mnt --entrypoint cp docker.gtc.su/docker-image/cprocsp:5.0.13000-7 -r /var/opt/cprocsp /mnt/container-alice
+### Копируем шаблон хранилища из образа
+- переходим в рабочий каталог /var/www/cprocsp или любой другой
+- копируем из образа каталог /var/opt/cprocsp в хост каталог /var/www/cprocsp/containers/mgtprint или любой другой
 
-### Generate keys
-docker run -it --rm  -v /var/www/cprocsp/container-alice:/var/opt/cprocsp docker.gtc.su/docker-image/cprocsp:5.0.13000-7 csptest -keyset -newkeyset -machinekeyset -cont alice
+```shell
+docker run --rm  -v /var/www/cprocsp:/mnt --entrypoint cp docker.gtc.su/docker-image/cprocsp:5.0.13000-7 -r /var/opt/cprocsp /mnt/containers/mgtprint
+```
 
-### Generate cert request file
-docker run --rm  -v /var/www/cprocsp/container-alice:/var/opt/cprocsp docker.gtc.su/docker-image/cprocsp:5.0.13000-7 cryptcp -creatrqst -dn "CN=alice" -hashalg 1.2.643.7.1.1.2.2 -nokeygen -exprt -both -km -cont alice  /var/opt/cprocsp/alice-cert.req
+### Генерируем ключи: в интерактивном режиме вводим случайные данные
+```shell
+docker run -it --rm  -v /var/www/cprocsp/containers/mgtprint:/var/opt/cprocsp docker.gtc.su/docker-image/cprocsp:5.0.13000-7 csptest -keyset -newkeyset -machinekeyset -cont mgtprint
+```
 
-### Install cert in machine store (-store mmy)
-docker run --rm -v /var/www/cprocsp/container-alice:/var/opt/cprocsp docker.gtc.su/docker-image/cprocsp:5.0.13000-7 certmgr -inst -store mmy -file /var/opt/cprocsp/alice.crt -cont alice
+### Генерируем файл запроса на сертификат /var/www/cprocsp/containers/mgtprint/mgtprint.req
+```shell
+docker run --rm  -v /var/www/cprocsp/containers/mgtprint:/var/opt/cprocsp docker.gtc.su/docker-image/cprocsp:5.0.13000-7 cryptcp -creatrqst -dn "CN=mgtprint" -hashalg 1.2.643.7.1.1.2.2 -nokeygen -exprt -both -km -cont mgtprint  /var/opt/cprocsp/mgtprint.req
+```
 
-### List certs in machine store (-store mmy)
-docker run --rm -v /var/www/cprocsp/container-alice:/var/opt/cprocsp docker.gtc.su/docker-image/cprocsp:5.0.13000-7 certmgr -list -store mmy
+### Идем на сайт тестового УЦ КриптоПро и отправляем запрос на сертификат
+- адрес сайта https://www.cryptopro.ru/certsrv/certrqxt.asp
+- вставляем содержимое файла /var/www/cprocsp/containers/mgtprint/mgtprint.req в форму
+- загружаем сертификат в Base64 кодировке, кладем в хранилище /var/www/cprocsp/containers/mgtprint/mgtprint.crt
 
-### Export certificate in base64 format from machine store (-store mmy)
-docker run --rm -v /var/www/cprocsp/container-alice:/var/opt/cprocsp docker.gtc.su/docker-image/cprocsp:5.0.13000-7 certmgr -export -store mmy -keyid=46bbf0c289c170b5332e4316acb6c6f91d13858e -base64 -dest /var/opt/cprocsp/alice.cer
+
+### Устанавливаем сертификат в хранилище хоста (-store mmy)
+```shell
+docker run --rm -v /var/www/cprocsp/containers/mgtprint:/var/opt/cprocsp docker.gtc.su/docker-image/cprocsp:5.0.13000-7 certmgr -inst -store mmy -file /var/opt/cprocsp/mgtprint.crt -cont mgtprint
+```
+
+### Получаем список сертификатов в хранилище хоста (-store mmy)
+- берем поле SubjectKeyID для экспорта сертификата - следующий шаг
+
+```shell
+docker run --rm -v /var/www/cprocsp/containers/mgtprint:/var/opt/cprocsp docker.gtc.su/docker-image/cprocsp:5.0.13000-7 certmgr -list -store mmy
+```
+
+### Экспортируем сертификат в кодировке base64 из хранилища хоста (-store mmy)
+```shell
+docker run --rm -v /var/www/cprocsp/containers/mgtprint:/var/opt/cprocsp docker.gtc.su/docker-image/cprocsp:5.0.13000-7 certmgr -export -store mmy -keyid=06a3284c0c45cfc0c28160690020b488d9ae18fa -base64 -dest /var/opt/cprocsp/mgtprint.cer
+```
